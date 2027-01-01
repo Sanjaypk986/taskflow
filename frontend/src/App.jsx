@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
-import CreateTask from './pages/CreateTask';
 import Dashboard from './pages/Dashboard';
 import EditTask from './pages/EditTask';
 import Login from './pages/Login';
@@ -22,7 +21,6 @@ function App({ mode, onToggleTheme }) {
         <Route element={<MainLayout mode={mode} onToggleTheme={onToggleTheme} />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />
-          <Route path="/tasks/new" element={<CreateTask />} />
           <Route path="/tasks/:id/edit" element={<EditTask />} />
         </Route>
       </Route>

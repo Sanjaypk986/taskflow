@@ -12,7 +12,7 @@ function MainLayout({ mode, onToggleTheme }) {
   const { user } = useOutletContext();
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
       <Navbar
         drawerWidth={DRAWER_WIDTH}
         user={user}
@@ -31,9 +31,13 @@ function MainLayout({ mode, onToggleTheme }) {
         component="main"
         sx={{
           flexGrow: 1,
+          minHeight: '100vh',
           p: { xs: 2, sm: 3 },
-          bgcolor: 'background.default',
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          background: (theme) =>
+            theme.palette.mode === 'dark'
+              ? 'linear-gradient(135deg, #0F172A 0%, #151B33 50%, #1B1633 100%)'
+              : 'linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 50%, #F5F3FF 100%)',
         }}
       >
         <Toolbar />

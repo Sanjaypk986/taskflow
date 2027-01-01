@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
 import { useSnackbar } from 'notistack';
 import AppBar from '@mui/material/AppBar';
 import Avatar from '@mui/material/Avatar';
@@ -148,7 +149,9 @@ function Navbar({ drawerWidth, user, mode, onToggleTheme, onMenuClick }) {
             <Divider />
             <Box sx={{ px: 2, py: 1 }}>
               <Typography variant="caption" color="text.secondary">
-                Signed in
+                {user?.created_at
+                  ? `Joined ${moment(Number(user.created_at)).utcOffset(330).format('MMM D, YYYY, h:mm A')}`
+                  : 'Signed in'}
               </Typography>
             </Box>
           </Menu>
