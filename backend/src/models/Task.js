@@ -103,10 +103,10 @@ export async function findTasksByUser(filters) {
     offset,
   });
 
-  // Fetch all non-deleted statuses for the user so card counts ignore filters.
+  // Fetch all non-deleted statuses and priorities so card counts ignore filters.
   const allUserTasks = await Task.findAll({
     where: { user_id: userId, deleted_at: null },
-    attributes: ['status'],
+    attributes: ['status', 'priority'],
   });
 
   const counts = {
@@ -114,6 +114,9 @@ export async function findTasksByUser(filters) {
     pending: allUserTasks.filter((t) => t.status === 'Pending').length,
     inProgress: allUserTasks.filter((t) => t.status === 'In Progress').length,
     completed: allUserTasks.filter((t) => t.status === 'Completed').length,
+    low: allUserTasks.filter((t) => t.priority === 'Low').length,
+    medium: allUserTasks.filter((t) => t.priority === 'Medium').length,
+    high: allUserTasks.filter((t) => t.priority === 'High').length,
   };
 
   return {

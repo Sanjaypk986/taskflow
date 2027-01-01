@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import moment from 'moment';
 import { useSnackbar } from 'notistack';
-import { Box, Button, LinearProgress, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import {
+  Box, Button, LinearProgress, MenuItem, Paper, Stack, TextField, Typography,
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
@@ -12,7 +14,15 @@ import { createTask, getTasks, updateTask } from '../api/taskApi.js';
 import TaskDialog from '../components/TaskDialog.jsx';
 import TaskTable from '../components/TaskTable.jsx';
 
-const emptyCounts = { total: 0, pending: 0, inProgress: 0, completed: 0 };
+const emptyCounts = {
+  total: 0,
+  pending: 0,
+  inProgress: 0,
+  completed: 0,
+  low: 0,
+  medium: 0,
+  high: 0,
+};
 
 function Dashboard() {
   const { user } = useOutletContext() || {};
@@ -55,7 +65,6 @@ function Dashboard() {
     }
   };
 
-  // Debounce search input and reset to the first page when search changes.
   useEffect(() => {
     const timer = setTimeout(() => {
       if (search !== debouncedSearch) {
@@ -117,17 +126,63 @@ function Dashboard() {
 
   const getPercent = (value) => (counts.total > 0 ? Math.round((value / counts.total) * 100) : 0);
 
-  const progressItems = [
-    { label: 'Pending', count: counts.pending, percent: getPercent(counts.pending), color: 'warning' },
-    { label: 'In Progress', count: counts.inProgress, percent: getPercent(counts.inProgress), color: 'secondary' },
-    { label: 'Completed', count: counts.completed, percent: getPercent(counts.completed), color: 'success' },
-  ];
+  const pendingPercent = getPercent(counts.pending);
+  const inProgressPercent = getPercent(counts.inProgress);
+  const completedPercent = getPercent(counts.completed);
 
   const cards = [
-    { title: 'Total Tasks', count: counts.total, Icon: AssignmentOutlinedIcon, color: 'primary.main' },
-    { title: 'Pending', count: counts.pending, Icon: ScheduleIcon, color: 'warning.main' },
-    { title: 'In Progress', count: counts.inProgress, Icon: AutorenewIcon, color: 'secondary.main' },
-    { title: 'Completed', count: counts.completed, Icon: CheckCircleOutlineIcon, color: 'success.main' },
+    {
+      title: 'Total Tasks',
+      count: counts.total,
+      note: 'All active tasks',
+      Icon: AssignmentOutlinedIcon,
+      color: 'primary.main',
+      iconBg: 'rgba(79, 70, 229, 0.12)',
+    },
+    {
+      title: 'Pending',
+      count: counts.pending,
+      note: `${pendingPercent}% of total`,
+      Icon: ScheduleIcon,
+      color: 'warning.main',
+      iconBg: 'rgba(217, 119, 6, 0.12)',
+    },
+    {
+      title: 'In Progress',
+      count: counts.inProgress,
+      note: `${inProgressPercent}% of total`,
+      Icon: AutorenewIcon,
+      color: 'secondary.main',
+      iconBg: 'rgba(124, 58, 237, 0.12)',
+    },
+    {
+      title: 'Completed',
+      count: counts.completed,
+      note: `${completedPercent}% completion rate`,
+      Icon: CheckCircleOutlineIcon,
+      color: 'success.main',
+      iconBg: 'rgba(22, 163, 74, 0.12)',
+    },
+  ];
+
+  const pendingEnd = counts.total > 0 ? (counts.pending / counts.total) * 100 : 0;
+  const inProgressEnd =
+    counts.total > 0 ? ((counts.pending + counts.inProgress) / counts.total) * 100 : 0;
+  const donutGradient =
+    counts.total > 0
+      ? `conic-gradient(#D97706 0% ${pendingEnd}%, #7C3AED ${pendingEnd}% ${inProgressEnd}%, #16A34A ${inProgressEnd}% 100%)`
+      : 'conic-gradient(#CBD5E1 0% 100%)';
+
+  const statusItems = [
+    { label: 'Pending', count: counts.pending, percent: pendingPercent, dotColor: '#D97706' },
+    { label: 'In Progress', count: counts.inProgress, percent: inProgressPercent, dotColor: '#7C3AED' },
+    { label: 'Completed', count: counts.completed, percent: completedPercent, dotColor: '#16A34A' },
+  ];
+
+  const priorityItems = [
+    { label: 'High', count: counts.high, percent: getPercent(counts.high), color: 'error', dotColor: '#DC2626' },
+    { label: 'Medium', count: counts.medium, percent: getPercent(counts.medium), color: 'warning', dotColor: '#D97706' },
+    { label: 'Low', count: counts.low, percent: getPercent(counts.low), color: 'success', dotColor: '#16A34A' },
   ];
 
   const editDefaultValues = editingTask
@@ -145,8 +200,8 @@ function Dashboard() {
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.5, sm: 3.5 },
-          mb: 3,
+          p: { xs: 2, sm: 2.75 },
+          mb: 2.5,
           borderRadius: 3,
           color: '#FFFFFF',
           background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
@@ -158,11 +213,14 @@ function Dashboard() {
         }}
       >
         <Box>
-          <Typography variant="h4" component="h1" color="inherit" gutterBottom>
+          <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.8)', display: 'block', mb: 0.5 }}>
+            {moment().utcOffset(330).format('dddd, MMM D, YYYY')}
+          </Typography>
+          <Typography variant="h4" component="h1" color="inherit" sx={{ mb: 0.5 }}>
             Welcome, {user?.name || 'User'}
           </Typography>
           <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.88)' }}>
-            Keep your daily tasks organized and track your progress.
+            Here is a quick overview of your tasks and progress.
           </Typography>
         </Box>
         <Button
@@ -179,45 +237,149 @@ function Dashboard() {
         </Button>
       </Paper>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
-        {cards.map(({ title, count, Icon, color }) => (
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2.5 }}>
+        {cards.map(({ title, count, note, Icon, color, iconBg }) => (
           <Paper
             key={title}
             variant="outlined"
-            sx={{ p: 2, borderTop: '4px solid', borderTopColor: color }}
+            sx={{
+              p: 2.25,
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              borderTop: '4px solid',
+              borderTopColor: color,
+              transition: 'transform 160ms ease, box-shadow 160ms ease',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: 2,
+              },
+            }}
           >
-            <Icon sx={{ color }} />
-            <Typography color="text.secondary">{title}</Typography>
-            <Typography variant="h4">{count}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+              <Typography variant="body2" color="text.secondary" fontWeight={600}>
+                {title}
+              </Typography>
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  bgcolor: iconBg,
+                  color,
+                }}
+              >
+                <Icon fontSize="small" />
+              </Box>
+            </Box>
+            <Typography variant="h3" component="p" fontWeight={700} sx={{ fontSize: '2rem', mb: 0.5 }}>
+              {count}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {note}
+            </Typography>
           </Paper>
         ))}
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 3 }}>
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          Task progress
-        </Typography>
-        <Stack spacing={1.75}>
-          {progressItems.map((item) => (
-            <Box key={item.label}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                <Typography variant="body2" fontWeight={500}>
-                  {item.label}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, mb: 3 }}>
+        <Paper variant="outlined" sx={{ p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Typography variant="h6" sx={{ mb: 2.5 }}>
+            Status Overview
+          </Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems="center" sx={{ my: 'auto' }}>
+            <Box
+              sx={{
+                position: 'relative',
+                width: 152,
+                height: 152,
+                flexShrink: 0,
+                borderRadius: '50%',
+                background: donutGradient,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Box
+                sx={{
+                  width: 102,
+                  height: 102,
+                  borderRadius: '50%',
+                  bgcolor: 'background.paper',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Typography variant="h4" fontWeight={700} sx={{ lineHeight: 1.1 }}>
+                  {counts.total}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {item.count} ({item.percent}%)
+                <Typography variant="caption" color="text.secondary">
+                  Tasks
                 </Typography>
               </Box>
-              <LinearProgress
-                variant="determinate"
-                value={item.percent}
-                color={item.color}
-                sx={{ height: 8, borderRadius: 4 }}
-              />
             </Box>
-          ))}
-        </Stack>
-      </Paper>
+
+            <Stack spacing={1.75} sx={{ flex: 1, width: '100%' }}>
+              {statusItems.map((item) => (
+                <Box
+                  key={item.label}
+                  sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                >
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.dotColor }} />
+                    <Typography variant="body2" fontWeight={500}>
+                      {item.label}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body2" fontWeight={600} color="text.secondary">
+                    {item.count} ({item.percent}%)
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </Stack>
+        </Paper>
+
+        <Paper variant="outlined" sx={{ p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Typography variant="h6" sx={{ mb: 2.5 }}>
+            Priority Breakdown
+          </Typography>
+          <Stack spacing={2.25} sx={{ my: 'auto' }}>
+            {priorityItems.map((item) => (
+              <Box key={item.label}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.dotColor }} />
+                    <Typography variant="body2" fontWeight={500}>
+                      {item.label}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body2" fontWeight={600} color="text.secondary">
+                    {item.count} ({item.percent}%)
+                  </Typography>
+                </Box>
+                <LinearProgress
+                  variant="determinate"
+                  value={item.percent}
+                  color={item.color}
+                  sx={{ height: 10, borderRadius: 5 }}
+                />
+              </Box>
+            ))}
+          </Stack>
+        </Paper>
+      </Box>
+
+      <Typography variant="h6" sx={{ mb: 2 }}>
+        Tasks
+      </Typography>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2 }}>
         <TextField

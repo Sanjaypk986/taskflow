@@ -7,7 +7,6 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Stack from '@mui/material/Stack';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import ChecklistIcon from '@mui/icons-material/Checklist';
@@ -25,7 +24,7 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
   const drawerContent = (
     <Box sx={{ height: '100%', bgcolor: 'background.paper' }}>
       <Toolbar>
-        <Stack direction="row" spacing={1.25} alignItems="center">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
           <Box
             sx={{
               width: 32,
@@ -43,7 +42,7 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
           <Typography variant="h6" fontWeight={700} color="text.primary" sx={{ lineHeight: 1 }}>
             TaskFlow
           </Typography>
-        </Stack>
+        </Box>
       </Toolbar>
       <Divider />
       <List sx={{ px: 1.5, py: 2 }}>
