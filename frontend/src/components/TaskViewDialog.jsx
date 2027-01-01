@@ -23,8 +23,8 @@ const priorityColors = {
 };
 
 const statusColors = {
-  Pending: 'primary',
-  'In Progress': 'secondary',
+  Pending: 'warning',
+  'In Progress': 'info',
   Completed: 'success',
 };
 
@@ -54,7 +54,7 @@ function TaskViewDialog({ task, onClose, onEdit }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+          background: (theme) => theme.palette.bannerGradient,
           color: '#FFFFFF',
           py: 2,
           px: 3,
@@ -95,8 +95,11 @@ function TaskViewDialog({ task, onClose, onEdit }) {
                   <Chip
                     label={task.priority}
                     size="small"
-                    color={priorityColors[task.priority] || 'default'}
                     variant="outlined"
+                    sx={{
+                      color: (t) => t.palette.taskPriority[task.priority] || 'text.primary',
+                      borderColor: (t) => t.palette.taskPriority[task.priority] || 'divider',
+                    }}
                   />
                   <Chip
                     label={task.status}

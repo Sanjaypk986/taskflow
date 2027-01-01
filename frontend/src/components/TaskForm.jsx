@@ -11,6 +11,7 @@ import Popover from '@mui/material/Popover';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { alpha } from '@mui/material/styles';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -177,20 +178,20 @@ function TaskForm({
                   helperText={fieldState.error?.message}
                 >
                   <MenuItem value="Low">
-                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(22, 163, 74, 0.14)', color: '#16A34A', fontSize: '0.82rem', fontWeight: 600 }}>
-                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#16A34A' }} />
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskPriority.Low, 0.14), color: 'taskPriority.Low', fontSize: '0.82rem', fontWeight: 600 }}>
+                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'taskPriority.Low' }} />
                       Low
                     </Box>
                   </MenuItem>
                   <MenuItem value="Medium">
-                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(217, 119, 6, 0.14)', color: '#D97706', fontSize: '0.82rem', fontWeight: 600 }}>
-                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#D97706' }} />
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskPriority.Medium, 0.14), color: 'taskPriority.Medium', fontSize: '0.82rem', fontWeight: 600 }}>
+                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'taskPriority.Medium' }} />
                       Medium
                     </Box>
                   </MenuItem>
                   <MenuItem value="High">
-                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(220, 38, 38, 0.14)', color: '#DC2626', fontSize: '0.82rem', fontWeight: 600 }}>
-                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#DC2626' }} />
+                    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskPriority.High, 0.14), color: 'taskPriority.High', fontSize: '0.82rem', fontWeight: 600 }}>
+                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'taskPriority.High' }} />
                       High
                     </Box>
                   </MenuItem>
@@ -217,17 +218,17 @@ function TaskForm({
                   helperText={fieldState.error?.message}
                 >
                   <MenuItem value="Pending">
-                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(79, 70, 229, 0.12)', color: 'primary.main', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskStatus.Pending, 0.14), color: 'taskStatus.Pending', fontSize: '0.82rem', fontWeight: 600 }}>
                       Pending
                     </Box>
                   </MenuItem>
                   <MenuItem value="In Progress">
-                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(124, 58, 237, 0.12)', color: 'secondary.main', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskStatus['In Progress'], 0.14), color: 'taskStatus.In Progress', fontSize: '0.82rem', fontWeight: 600 }}>
                       In Progress
                     </Box>
                   </MenuItem>
                   <MenuItem value="Completed">
-                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: 'rgba(22, 163, 74, 0.14)', color: '#16A34A', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.25, borderRadius: 4, bgcolor: (theme) => alpha(theme.palette.taskStatus.Completed, 0.14), color: 'taskStatus.Completed', fontSize: '0.82rem', fontWeight: 600 }}>
                       Completed
                     </Box>
                   </MenuItem>

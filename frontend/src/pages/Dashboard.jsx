@@ -5,6 +5,7 @@ import { useSnackbar } from 'notistack';
 import {
   Box, Button, LinearProgress, MenuItem, Paper, Stack, TextField, Typography,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
@@ -137,7 +138,7 @@ function Dashboard() {
       note: 'All active tasks',
       Icon: AssignmentOutlinedIcon,
       color: 'primary.main',
-      iconBg: 'rgba(79, 70, 229, 0.12)',
+      iconBg: (theme) => alpha(theme.palette.primary.main, 0.12),
     },
     {
       title: 'Pending',
@@ -145,15 +146,15 @@ function Dashboard() {
       note: `${pendingPercent}% of total`,
       Icon: ScheduleIcon,
       color: 'warning.main',
-      iconBg: 'rgba(217, 119, 6, 0.12)',
+      iconBg: (theme) => alpha(theme.palette.warning.main, 0.12),
     },
     {
       title: 'In Progress',
       count: counts.inProgress,
       note: `${inProgressPercent}% of total`,
       Icon: AutorenewIcon,
-      color: 'secondary.main',
-      iconBg: 'rgba(124, 58, 237, 0.12)',
+      color: 'info.main',
+      iconBg: (theme) => alpha(theme.palette.info.main, 0.12),
     },
     {
       title: 'Completed',
@@ -161,28 +162,28 @@ function Dashboard() {
       note: `${completedPercent}% completion rate`,
       Icon: CheckCircleOutlineIcon,
       color: 'success.main',
-      iconBg: 'rgba(22, 163, 74, 0.12)',
+      iconBg: (theme) => alpha(theme.palette.success.main, 0.12),
     },
   ];
 
   const pendingEnd = counts.total > 0 ? (counts.pending / counts.total) * 100 : 0;
   const inProgressEnd =
     counts.total > 0 ? ((counts.pending + counts.inProgress) / counts.total) * 100 : 0;
-  const donutGradient =
+  const getDonutGradient = (theme) =>
     counts.total > 0
-      ? `conic-gradient(#D97706 0% ${pendingEnd}%, #7C3AED ${pendingEnd}% ${inProgressEnd}%, #16A34A ${inProgressEnd}% 100%)`
-      : 'conic-gradient(#CBD5E1 0% 100%)';
+      ? `conic-gradient(${theme.palette.taskStatus.Pending} 0% ${pendingEnd}%, ${theme.palette.taskStatus['In Progress']} ${pendingEnd}% ${inProgressEnd}%, ${theme.palette.taskStatus.Completed} ${inProgressEnd}% 100%)`
+      : `conic-gradient(${theme.palette.divider} 0% 100%)`;
 
   const statusItems = [
-    { label: 'Pending', count: counts.pending, percent: pendingPercent, dotColor: '#D97706' },
-    { label: 'In Progress', count: counts.inProgress, percent: inProgressPercent, dotColor: '#7C3AED' },
-    { label: 'Completed', count: counts.completed, percent: completedPercent, dotColor: '#16A34A' },
+    { label: 'Pending', count: counts.pending, percent: pendingPercent, color: 'taskStatus.Pending' },
+    { label: 'In Progress', count: counts.inProgress, percent: inProgressPercent, color: 'taskStatus.In Progress' },
+    { label: 'Completed', count: counts.completed, percent: completedPercent, color: 'taskStatus.Completed' },
   ];
 
   const priorityItems = [
-    { label: 'High', count: counts.high, percent: getPercent(counts.high), color: 'error', dotColor: '#DC2626' },
-    { label: 'Medium', count: counts.medium, percent: getPercent(counts.medium), color: 'warning', dotColor: '#D97706' },
-    { label: 'Low', count: counts.low, percent: getPercent(counts.low), color: 'success', dotColor: '#16A34A' },
+    { label: 'High', count: counts.high, percent: getPercent(counts.high), color: 'taskPriority.High' },
+    { label: 'Medium', count: counts.medium, percent: getPercent(counts.medium), color: 'taskPriority.Medium' },
+    { label: 'Low', count: counts.low, percent: getPercent(counts.low), color: 'taskPriority.Low' },
   ];
 
   const editDefaultValues = editingTask
@@ -204,7 +205,7 @@ function Dashboard() {
           mb: 2.5,
           borderRadius: 3,
           color: '#FFFFFF',
-          background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+          background: (theme) => theme.palette.bannerGradient,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -227,11 +228,12 @@ function Dashboard() {
           variant="contained"
           startIcon={<AddIcon />}
           onClick={handleOpenAdd}
-          sx={{
+          sx={(theme) => ({
             bgcolor: '#FFFFFF',
-            color: '#4F46E5',
-            '&:hover': { bgcolor: '#EEF2FF' },
-          }}
+            color: theme.palette.sidebar.active,
+            background: '#FFFFFF',
+            '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)', background: 'rgba(255, 255, 255, 0.9)' },
+          })}
         >
           Add Task
         </Button>
@@ -299,7 +301,7 @@ function Dashboard() {
                 height: 152,
                 flexShrink: 0,
                 borderRadius: '50%',
-                background: donutGradient,
+                background: getDonutGradient,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -333,7 +335,7 @@ function Dashboard() {
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                 >
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.dotColor }} />
+                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color }} />
                     <Typography variant="body2" fontWeight={500}>
                       {item.label}
                     </Typography>
@@ -356,7 +358,7 @@ function Dashboard() {
               <Box key={item.label}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.dotColor }} />
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color }} />
                     <Typography variant="body2" fontWeight={500}>
                       {item.label}
                     </Typography>
@@ -368,8 +370,12 @@ function Dashboard() {
                 <LinearProgress
                   variant="determinate"
                   value={item.percent}
-                  color={item.color}
-                  sx={{ height: 10, borderRadius: 5 }}
+                  sx={{
+                    height: 10,
+                    borderRadius: 5,
+                    bgcolor: (theme) => alpha(item.label === 'High' ? theme.palette.taskPriority.High : item.label === 'Medium' ? theme.palette.taskPriority.Medium : theme.palette.taskPriority.Low, 0.16),
+                    '& .MuiLinearProgress-bar': { bgcolor: item.color, borderRadius: 5 },
+                  }}
                 />
               </Box>
             ))}

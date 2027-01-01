@@ -49,12 +49,19 @@ function Navbar({ drawerWidth, user, mode, onToggleTheme, onMenuClick }) {
       position="fixed"
       color="inherit"
       elevation={0}
-      sx={{
-        width: { md: `calc(100% - ${drawerWidth}px)` },
-        ml: { md: `${drawerWidth}px` },
-        bgcolor: 'background.paper',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
+      sx={(theme) => {
+        const isDark = theme.palette.mode === 'dark';
+        return {
+          width: { md: `calc(100% - ${drawerWidth}px)` },
+          ml: { md: `${drawerWidth}px` },
+          backgroundImage: isDark
+            ? 'linear-gradient(90deg, rgba(15, 23, 42, 0.86) 0%, rgba(24, 22, 54, 0.86) 55%, rgba(15, 23, 42, 0.86) 100%)'
+            : 'none',
+          bgcolor: isDark ? 'transparent' : 'background.paper',
+          backdropFilter: isDark ? 'blur(12px)' : 'none',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+        };
       }}
     >
       <Toolbar sx={{ justifyContent: 'space-between' }}>

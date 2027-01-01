@@ -6,22 +6,21 @@ import {
   DialogTitle, IconButton, Paper, Stack, Table, TableBody, TableCell,
   TableContainer, TableHead, TablePagination, TableRow, Tooltip, Typography,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { deleteTask } from '../api/taskApi.js';
 import TaskViewDialog from './TaskViewDialog.jsx';
 
-const priorityColors = {
-  Low: 'success',
-  Medium: 'warning',
-  High: 'error',
-};
-
-const statusColors = {
-  Pending: 'primary',
-  'In Progress': 'secondary',
-  Completed: 'success',
-};
+const getChipSx = (color) => ({
+  height: 24,
+  fontSize: '0.76rem',
+  fontWeight: 600,
+  border: 'none',
+  bgcolor: alpha(color, 0.14),
+  color,
+});
 
 function TaskTable({
   tasks,
@@ -62,27 +61,51 @@ function TaskTable({
 
   return (
     <>
-      <Paper variant="outlined">
+      <Paper variant="outlined" sx={{ borderRadius: 3.5, overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Title</TableCell>
-                <TableCell>Description</TableCell>
-                <TableCell>Priority</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Due date</TableCell>
-                <TableCell align="right" sx={{ width: 110 }}>Actions</TableCell>
+                <TableCell sx={{ py: 1.5, px: 2.5 }}>Title</TableCell>
+                <TableCell sx={{ py: 1.5, px: 2 }}>Description</TableCell>
+                <TableCell sx={{ py: 1.5, px: 2 }}>Priority</TableCell>
+                <TableCell sx={{ py: 1.5, px: 2 }}>Status</TableCell>
+                <TableCell sx={{ py: 1.5, px: 2 }}>Due date</TableCell>
+                <TableCell align="right" sx={{ py: 1.5, px: 2.5, width: 110 }}>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody sx={{ opacity: loading && tasks.length > 0 ? 0.6 : 1, transition: 'opacity 150ms ease' }}>
               {loading && tasks.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center">Loading tasks...</TableCell>
+                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Loading tasks...
+                    </Typography>
+                  </TableCell>
                 </TableRow>
               ) : tasks.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center">No tasks yet</TableCell>
+                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                    <Box
+                      sx={{
+                        width: 46,
+                        height: 46,
+                        mx: 'auto',
+                        mb: 1.25,
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                        color: 'primary.main',
+                      }}
+                    >
+                      <AssignmentOutlinedIcon fontSize="small" />
+                    </Box>
+                    <Typography variant="subtitle2" fontWeight={600}>
+                      No tasks found
+                    </Typography>
+                  </TableCell>
                 </TableRow>
               ) : (
                 tasks.map((task) => {
@@ -95,59 +118,87 @@ function TaskTable({
                   return (
                     <TableRow
                       key={task.id}
-                      hover
                       onClick={() => setViewingTask(task)}
-                      sx={{ cursor: 'pointer' }}
+                      sx={{
+                        cursor: 'pointer',
+                        transition: 'background-color 150ms ease',
+                        '&:hover': {
+                          bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+                        },
+                      }}
                     >
-                      <TableCell sx={{ maxWidth: 180 }}>
+                      <TableCell sx={{ maxWidth: 190, py: 1.6, px: 2.5 }}>
                         <Tooltip title={task.title}>
-                          <Typography variant="body2" noWrap>
+                          <Typography variant="body2" fontWeight={600} noWrap>
                             {task.title}
                           </Typography>
                         </Tooltip>
                       </TableCell>
-                      <TableCell sx={{ maxWidth: 260 }}>
+                      <TableCell sx={{ maxWidth: 260, py: 1.6, px: 2 }}>
                         <Tooltip title={task.description}>
                           <Typography variant="body2" color="text.secondary" noWrap>
                             {task.description}
                           </Typography>
                         </Tooltip>
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ py: 1.6, px: 2 }}>
                         <Chip
-                          label={task.priority}
                           size="small"
-                          color={priorityColors[task.priority] || 'default'}
-                          variant="outlined"
+                          label={
+                            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                              <Box
+                                sx={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: '50%',
+                                  bgcolor: (theme) => theme.palette.taskPriority[task.priority] || 'text.secondary',
+                                }}
+                              />
+                              <span>{task.priority}</span>
+                            </Box>
+                          }
+                          sx={(theme) => getChipSx(theme.palette.taskPriority[task.priority] || theme.palette.text.secondary)}
                         />
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ py: 1.6, px: 2 }}>
                         <Chip
-                          label={task.status}
                           size="small"
-                          color={statusColors[task.status] || 'default'}
-                          variant="outlined"
+                          label={
+                            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                              <Box
+                                sx={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: '50%',
+                                  bgcolor: (theme) => theme.palette.taskStatus[task.status] || 'text.secondary',
+                                }}
+                              />
+                              <span>{task.status}</span>
+                            </Box>
+                          }
+                          sx={(theme) => getChipSx(theme.palette.taskStatus[task.status] || theme.palette.text.secondary)}
                         />
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ py: 1.6, px: 2 }}>
                         <Stack direction="row" spacing={1} alignItems="center">
-                          <Typography variant="body2">
+                          <Typography variant="body2" noWrap>
                             {dueDate.format('MMM D, YYYY')}
                           </Typography>
                           {isOverdue && (
-                            <Chip label="Overdue" size="small" color="error" variant="outlined" />
+                            <Chip label="Overdue" size="small" sx={(theme) => getChipSx(theme.palette.error.main)} />
                           )}
                           {isDueToday && (
-                            <Chip label="Due today" size="small" color="warning" variant="outlined" />
+                            <Chip label="Due today" size="small" sx={(theme) => getChipSx(theme.palette.warning.main)} />
                           )}
                         </Stack>
                       </TableCell>
-                      <TableCell align="right">
+                      <TableCell align="right" sx={{ py: 1.6, px: 2.5 }}>
                         <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
                           <Tooltip title="Edit task">
                             <IconButton
                               size="small"
                               aria-label="Edit task"
+                              sx={{ transition: 'transform 140ms ease', '&:hover': { transform: 'scale(1.08)' } }}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 onEdit(task);
@@ -161,6 +212,7 @@ function TaskTable({
                               size="small"
                               color="error"
                               aria-label="Delete task"
+                              sx={{ transition: 'transform 140ms ease', '&:hover': { transform: 'scale(1.08)' } }}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 setTaskToDelete(task);

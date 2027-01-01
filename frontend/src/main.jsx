@@ -16,11 +16,11 @@ const StyledSnackbar = styled(MaterialDesignContent)(({ theme: muiTheme }) => ({
   borderRadius: `${muiTheme.shape.borderRadius}px`,
   boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.14)',
   '&.notistack-MuiContent-success': {
-    backgroundColor: '#16A34A',
+    backgroundColor: muiTheme.palette.success.main,
     color: '#FFFFFF',
   },
   '&.notistack-MuiContent-error': {
-    backgroundColor: '#DC2626',
+    backgroundColor: muiTheme.palette.error.main,
     color: '#FFFFFF',
   },
 }));

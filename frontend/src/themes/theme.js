@@ -1,16 +1,32 @@
-import { createTheme } from '@mui/material/styles';
+import { alpha, createTheme } from '@mui/material/styles';
 
 export function createAppTheme(mode = 'light') {
   const isDark = mode === 'dark';
 
-  const bgDefault = isDark ? '#0F172A' : '#F8FAFC';
+  const bgDefault = isDark ? '#0F172A' : '#F4FAFD';
   const bgPaper = isDark ? '#1E293B' : '#FFFFFF';
-  const textPrimary = isDark ? '#F1F5F9' : '#1E293B';
-  const textSecondary = isDark ? '#94A3B8' : '#64748B';
+  const textPrimary = isDark ? '#F1F5F9' : '#0F172A';
+  const textSecondary = isDark ? '#94A3B8' : '#475569';
   const border = isDark ? '#334155' : '#E2E8F0';
   const borderHover = isDark ? '#475569' : '#CBD5E1';
-  const primaryMain = isDark ? '#818CF8' : '#4F46E5';
-  const primaryDark = isDark ? '#6366F1' : '#4338CA';
+
+  const primaryMain = isDark ? '#4FB3DA' : '#0F5E83';
+  const primaryDark = isDark ? '#389AC0' : '#0A3C55';
+  const secondaryMain = isDark ? '#389AC0' : '#0A3C55';
+  const secondaryDark = isDark ? '#0F5E83' : '#04202E';
+  const bannerGradient = 'linear-gradient(135deg, #04202E 0%, #0A3C55 50%, #0F5E83 100%)';
+
+  const statusColors = {
+    Pending: isDark ? '#FBBF24' : '#D97706',
+    'In Progress': isDark ? '#60A5FA' : '#2563EB',
+    Completed: isDark ? '#4ADE80' : '#16A34A',
+  };
+
+  const priorityColors = {
+    High: isDark ? '#F87171' : '#DC2626',
+    Medium: isDark ? '#FB923C' : '#EA580C',
+    Low: isDark ? '#2DD4BF' : '#0D9488',
+  };
 
   return createTheme({
     palette: {
@@ -18,15 +34,35 @@ export function createAppTheme(mode = 'light') {
       primary: {
         main: primaryMain,
         dark: primaryDark,
-        light: isDark ? '#A5B4FC' : '#6366F1',
-        contrastText: isDark ? '#0F172A' : '#FFFFFF',
+        light: isDark ? '#7DD3FC' : '#389AC0',
+        contrastText: isDark ? '#04202E' : '#FFFFFF',
       },
       secondary: {
-        main: isDark ? '#A78BFA' : '#7C3AED',
-        dark: isDark ? '#8B5CF6' : '#6D28D9',
-        light: isDark ? '#C4B5FD' : '#8B5CF6',
-        contrastText: isDark ? '#0F172A' : '#FFFFFF',
+        main: secondaryMain,
+        dark: secondaryDark,
+        light: isDark ? '#7DD3FC' : '#0F5E83',
+        contrastText: isDark ? '#04202E' : '#FFFFFF',
       },
+      sidebar: {
+        bg: '#04202E',
+        active: '#0F5E83',
+        text: '#CBD5E1',
+      },
+      bannerGradient,
+      warning: {
+        main: statusColors.Pending,
+      },
+      info: {
+        main: statusColors['In Progress'],
+      },
+      success: {
+        main: statusColors.Completed,
+      },
+      error: {
+        main: priorityColors.High,
+      },
+      taskStatus: statusColors,
+      taskPriority: priorityColors,
       background: {
         default: bgDefault,
         paper: bgPaper,
@@ -38,7 +74,7 @@ export function createAppTheme(mode = 'light') {
       divider: border,
     },
     shape: {
-      borderRadius: 10,
+      borderRadius: 12,
     },
     typography: {
       fontFamily:
@@ -82,9 +118,24 @@ export function createAppTheme(mode = 'light') {
           },
           body: {
             backgroundColor: bgDefault,
+            backgroundImage: isDark
+              ? 'linear-gradient(135deg, #090D1A 0%, #0A2233 50%, #0F172A 100%)'
+              : 'none',
+            backgroundAttachment: 'fixed',
             color: textPrimary,
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
+            '&::-webkit-scrollbar': {
+              width: 8,
+              height: 8,
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: isDark ? '#334155' : '#CBD5E1',
+              borderRadius: 8,
+            },
+            '&::-webkit-scrollbar-thumb:hover': {
+              backgroundColor: isDark ? '#475569' : '#94A3B8',
+            },
           },
         },
       },
@@ -94,24 +145,31 @@ export function createAppTheme(mode = 'light') {
         },
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 10,
             padding: '10px 20px',
-            minHeight: 42,
-            transition: 'background-color 180ms ease, box-shadow 180ms ease',
+            minHeight: 40,
+            transition: 'background 180ms ease, box-shadow 180ms ease, transform 120ms ease',
           },
           containedPrimary: {
-            boxShadow: '0 1px 2px rgba(79, 70, 229, 0.25)',
+            color: isDark ? '#04202E' : '#FFFFFF',
+            background: primaryMain,
+            boxShadow: isDark
+              ? '0 2px 8px rgba(79, 179, 218, 0.24)'
+              : '0 4px 14px rgba(15, 94, 131, 0.24)',
             '&:hover': {
-              backgroundColor: primaryDark,
-              boxShadow: '0 6px 16px rgba(79, 70, 229, 0.25)',
+              background: primaryDark,
+              boxShadow: isDark
+                ? '0 6px 16px rgba(79, 179, 218, 0.32)'
+                : '0 6px 18px rgba(15, 94, 131, 0.32)',
             },
           },
           outlined: {
+            backgroundColor: isDark ? 'transparent' : '#FFFFFF',
             borderColor: border,
             color: textPrimary,
             '&:hover': {
               borderColor: borderHover,
-              backgroundColor: isDark ? 'rgba(148, 163, 184, 0.08)' : '#F8FAFC',
+              backgroundColor: isDark ? alpha(textSecondary, 0.08) : '#F8FAFC',
             },
           },
         },
@@ -119,7 +177,7 @@ export function createAppTheme(mode = 'light') {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 10,
             backgroundColor: bgPaper,
             alignItems: 'center',
             transition: 'box-shadow 180ms ease, border-color 180ms ease',
@@ -130,9 +188,7 @@ export function createAppTheme(mode = 'light') {
               borderColor: borderHover,
             },
             '&.Mui-focused': {
-              boxShadow: isDark
-                ? '0 0 0 3px rgba(129, 140, 248, 0.2)'
-                : '0 0 0 3px rgba(79, 70, 229, 0.14)',
+              boxShadow: `0 0 0 3px ${alpha(primaryMain, 0.16)}`,
             },
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
               borderColor: primaryMain,
@@ -189,38 +245,48 @@ export function createAppTheme(mode = 'light') {
       MuiCard: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
-            backgroundImage: 'none',
+            borderRadius: 14,
+            backgroundImage: isDark
+              ? 'linear-gradient(145deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.92) 100%)'
+              : 'none',
+            backdropFilter: isDark ? 'blur(12px)' : 'none',
             border: `1px solid ${border}`,
             boxShadow: isDark
-              ? '0 1px 3px rgba(0, 0, 0, 0.25)'
-              : '0 1px 3px rgba(15, 23, 42, 0.04)',
+              ? '0 2px 12px rgba(0, 0, 0, 0.25)'
+              : '0 1px 3px rgba(15, 23, 42, 0.05)',
           },
         },
       },
       MuiPaper: {
         styleOverrides: {
           root: {
-            backgroundImage: 'none',
+            backgroundImage: isDark
+              ? 'linear-gradient(145deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.92) 100%)'
+              : 'none',
+            backdropFilter: isDark ? 'blur(12px)' : 'none',
           },
           rounded: {
-            borderRadius: 12,
+            borderRadius: 14,
           },
           outlined: {
             borderColor: border,
+            boxShadow: isDark
+              ? '0 2px 10px rgba(0, 0, 0, 0.2)'
+              : '0 1px 3px rgba(15, 23, 42, 0.04)',
           },
         },
       },
       MuiTableCell: {
         styleOverrides: {
           root: {
+            padding: '12px 16px',
             borderColor: border,
           },
           head: {
             color: textSecondary,
             fontWeight: 600,
-            fontSize: '0.825rem',
-            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.4)' : '#F8FAFC',
+            fontSize: '0.8rem',
+            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.55)' : '#F8FAFC',
           },
         },
       },
@@ -228,9 +294,9 @@ export function createAppTheme(mode = 'light') {
         styleOverrides: {
           root: {
             fontWeight: 600,
-            fontSize: '0.9rem',
+            fontSize: '0.875rem',
             textTransform: 'none',
-            minHeight: 38,
+            minHeight: 36,
           },
         },
       },

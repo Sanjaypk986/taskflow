@@ -81,7 +81,7 @@ function TaskDialog({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+            background: (theme) => theme.palette.bannerGradient,
             color: '#FFFFFF',
             py: 2,
             px: 3,

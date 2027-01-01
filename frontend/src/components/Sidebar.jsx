@@ -1,4 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
+import { alpha } from '@mui/material/styles';
+import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
@@ -18,15 +20,39 @@ const navItems = [
   { label: 'Tasks', path: '/tasks', icon: <ChecklistIcon fontSize="small" /> },
 ];
 
-function Sidebar({ drawerWidth, mobileOpen, onClose }) {
+function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
   const { pathname } = useLocation();
 
+  const initials = (user?.name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
   const drawerContent = (
-    <Box sx={{ height: '100%', bgcolor: 'background.paper' }}>
+    <Box
+      sx={(theme) => {
+        const isDark = theme.palette.mode === 'dark';
+        return {
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          color: isDark ? '#F8FAFC' : theme.palette.sidebar.text,
+          bgcolor: isDark ? 'transparent' : theme.palette.sidebar.bg,
+          backgroundImage: isDark
+            ? 'linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(4, 32, 46, 0.94) 60%, rgba(15, 23, 42, 0.94) 100%)'
+            : 'none',
+          backdropFilter: isDark ? 'blur(12px)' : 'none',
+          borderRight: isDark ? '1px solid' : 'none',
+          borderColor: 'divider',
+        };
+      }}
+    >
       <Toolbar>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
           <Box
-            sx={{
+            sx={(theme) => ({
               width: 32,
               height: 32,
               flexShrink: 0,
@@ -34,38 +60,67 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
+              bgcolor: theme.palette.mode === 'dark' ? 'primary.main' : theme.palette.sidebar.active,
+            })}
+          >
+            <TaskAltIcon
+              sx={(theme) => ({
+                fontSize: 18,
+                color: theme.palette.mode === 'dark' ? 'primary.contrastText' : '#FFFFFF',
+              })}
+            />
+          </Box>
+          <Typography
+            variant="h6"
+            fontWeight={700}
+            sx={{
+              lineHeight: 1,
+              color: '#FFFFFF',
             }}
           >
-            <TaskAltIcon sx={{ fontSize: 18, color: '#FFFFFF' }} />
-          </Box>
-          <Typography variant="h6" fontWeight={700} color="text.primary" sx={{ lineHeight: 1 }}>
             TaskFlow
           </Typography>
         </Box>
       </Toolbar>
-      <Divider />
-      <List sx={{ px: 1.5, py: 2 }}>
+      <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
+      <List sx={{ px: 1.5, py: 2, flexGrow: 1 }}>
         {navItems.map((item) => {
           const isSelected = pathname === item.path || pathname.startsWith(`${item.path}/`);
 
           return (
-            <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
+            <ListItem key={item.path} disablePadding sx={{ mb: 0.75 }}>
               <ListItemButton
                 component={NavLink}
                 to={item.path}
                 selected={isSelected}
                 onClick={onClose}
-                sx={{
-                  borderRadius: 2,
-                  color: isSelected ? 'primary.main' : 'text.secondary',
-                  '&.Mui-selected': {
-                    bgcolor: (theme) =>
-                      theme.palette.mode === 'dark'
-                        ? 'rgba(129, 140, 248, 0.14)'
-                        : 'rgba(79, 70, 229, 0.08)',
-                    '& .MuiListItemIcon-root': { color: 'primary.main' },
-                  },
+                sx={(theme) => {
+                  const isDark = theme.palette.mode === 'dark';
+                  return {
+                    borderRadius: 2.5,
+                    color: isSelected
+                      ? '#FFFFFF'
+                      : isDark
+                        ? 'rgba(248, 250, 252, 0.75)'
+                        : theme.palette.sidebar.text,
+                    transition: 'all 180ms ease',
+                    '&:hover': {
+                      bgcolor: 'rgba(255, 255, 255, 0.08)',
+                      color: '#FFFFFF',
+                    },
+                    '&.Mui-selected': {
+                      color: '#FFFFFF',
+                      bgcolor: isDark
+                        ? alpha(theme.palette.primary.main, 0.22)
+                        : theme.palette.sidebar.active,
+                      '& .MuiListItemIcon-root': { color: '#FFFFFF' },
+                      '&:hover': {
+                        bgcolor: isDark
+                          ? alpha(theme.palette.primary.main, 0.3)
+                          : theme.palette.primary.dark,
+                      },
+                    },
+                  };
                 }}
               >
                 <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
@@ -80,6 +135,40 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
           );
         })}
       </List>
+      <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
+      <Box sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Avatar
+          sx={(theme) => ({
+            width: 34,
+            height: 34,
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            bgcolor: theme.palette.mode === 'dark' ? 'primary.main' : theme.palette.sidebar.active,
+            color: theme.palette.mode === 'dark' ? 'primary.contrastText' : '#FFFFFF',
+            flexShrink: 0,
+          })}
+        >
+          {initials}
+        </Avatar>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="body2" fontWeight={600} noWrap sx={{ lineHeight: 1.3, color: '#FFFFFF' }}>
+            {user?.name || 'User'}
+          </Typography>
+          {user?.email && (
+            <Typography
+              variant="caption"
+              noWrap
+              sx={(theme) => ({
+                display: 'block',
+                lineHeight: 1.3,
+                color: theme.palette.mode === 'dark' ? 'rgba(248, 250, 252, 0.65)' : theme.palette.sidebar.text,
+              })}
+            >
+              {user.email}
+            </Typography>
+          )}
+        </Box>
+      </Box>
     </Box>
   );
 
@@ -95,7 +184,7 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
         onClose={onClose}
         slotProps={{
           root: { keepMounted: true },
-          paper: { sx: { width: drawerWidth, boxSizing: 'border-box', borderColor: 'divider' } },
+          paper: { sx: { width: drawerWidth, boxSizing: 'border-box', borderColor: 'divider', bgcolor: 'transparent' } },
         }}
         sx={{ display: { xs: 'block', md: 'none' } }}
       >
@@ -105,7 +194,7 @@ function Sidebar({ drawerWidth, mobileOpen, onClose }) {
         variant="permanent"
         open
         slotProps={{
-          paper: { sx: { width: drawerWidth, boxSizing: 'border-box', borderColor: 'divider' } },
+          paper: { sx: { width: drawerWidth, boxSizing: 'border-box', borderColor: 'divider', bgcolor: 'transparent' } },
         }}
         sx={{ display: { xs: 'none', md: 'block' } }}
       >
