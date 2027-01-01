@@ -44,8 +44,8 @@ function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
             ? 'linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(4, 32, 46, 0.94) 60%, rgba(15, 23, 42, 0.94) 100%)'
             : 'none',
           backdropFilter: isDark ? 'blur(12px)' : 'none',
-          borderRight: isDark ? '1px solid' : 'none',
-          borderColor: 'divider',
+          borderRight: '1px solid',
+          borderColor: isDark ? 'divider' : theme.palette.sidebar.border,
         };
       }}
     >
@@ -73,16 +73,21 @@ function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
           <Typography
             variant="h6"
             fontWeight={700}
-            sx={{
+            sx={(theme) => ({
               lineHeight: 1,
-              color: '#FFFFFF',
-            }}
+              color: theme.palette.mode === 'dark' ? '#FFFFFF' : theme.palette.sidebar.title,
+            })}
           >
             TaskFlow
           </Typography>
         </Box>
       </Toolbar>
-      <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
+      <Divider
+        sx={(theme) => ({
+          borderColor:
+            theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : theme.palette.sidebar.border,
+        })}
+      />
       <List sx={{ px: 1.5, py: 2, flexGrow: 1 }}>
         {navItems.map((item) => {
           const isSelected = pathname === item.path || pathname.startsWith(`${item.path}/`);
@@ -105,8 +110,10 @@ function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
                         : theme.palette.sidebar.text,
                     transition: 'all 180ms ease',
                     '&:hover': {
-                      bgcolor: 'rgba(255, 255, 255, 0.08)',
-                      color: '#FFFFFF',
+                      bgcolor: isDark
+                        ? 'rgba(255, 255, 255, 0.08)'
+                        : alpha(theme.palette.primary.main, 0.08),
+                      color: isDark ? '#FFFFFF' : theme.palette.sidebar.title,
                     },
                     '&.Mui-selected': {
                       color: '#FFFFFF',
@@ -135,7 +142,12 @@ function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
           );
         })}
       </List>
-      <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />
+      <Divider
+        sx={(theme) => ({
+          borderColor:
+            theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : theme.palette.sidebar.border,
+        })}
+      />
       <Box sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 1.25 }}>
         <Avatar
           sx={(theme) => ({
@@ -151,7 +163,15 @@ function Sidebar({ drawerWidth, user, mobileOpen, onClose }) {
           {initials}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="body2" fontWeight={600} noWrap sx={{ lineHeight: 1.3, color: '#FFFFFF' }}>
+          <Typography
+            variant="body2"
+            fontWeight={600}
+            noWrap
+            sx={(theme) => ({
+              lineHeight: 1.3,
+              color: theme.palette.mode === 'dark' ? '#FFFFFF' : theme.palette.sidebar.title,
+            })}
+          >
             {user?.name || 'User'}
           </Typography>
           {user?.email && (

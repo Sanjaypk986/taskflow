@@ -11,6 +11,7 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt';
 
 function AuthLayout() {
   const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const primary = theme.palette.primary.main;
   const secondary = theme.palette.secondary.main;
   const pendingColor = theme.palette.taskStatus.Pending;
@@ -59,25 +60,33 @@ function AuthLayout() {
             bgcolor: 'background.paper',
           }}
         >
-          <Stack direction="row" spacing={1.25} alignItems="center">
-            <Box
-              sx={{
-                width: 34,
-                height: 34,
-                flexShrink: 0,
-                borderRadius: 1.75,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: theme.palette.bannerGradient,
-              }}
-            >
-              <TaskAltIcon sx={{ fontSize: 20, color: '#FFFFFF' }} />
+          <Box sx={{ width: '100%', maxWidth: 360, mx: 'auto' }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
+              <Box
+                sx={{
+                  width: 34,
+                  height: 34,
+                  flexShrink: 0,
+                  borderRadius: 1.75,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: theme.palette.bannerGradient,
+                }}
+              >
+                <TaskAltIcon sx={{ fontSize: 20, color: '#FFFFFF' }} />
+              </Box>
+              <Typography
+                variant="h6"
+                component="span"
+                fontWeight={700}
+                color="text.primary"
+                sx={{ display: 'flex', alignItems: 'center', lineHeight: 1.2 }}
+              >
+                TaskFlow
+              </Typography>
             </Box>
-            <Typography variant="h6" component="span" fontWeight={700} color="text.primary" sx={{ lineHeight: 1 }}>
-              TaskFlow
-            </Typography>
-          </Stack>
+          </Box>
 
           <Box
             sx={{
@@ -148,27 +157,38 @@ function AuthLayout() {
               sx={{
                 position: 'relative',
                 zIndex: 1,
-                p: 2,
+                p: 2.25,
                 borderRadius: '14px',
                 bgcolor: 'background.paper',
                 color: 'text.primary',
-                border: '1px solid rgba(255, 255, 255, 0.6)',
-                boxShadow: '0 18px 40px rgba(15, 23, 42, 0.22)',
+                border: '1px solid',
+                borderColor: isDark ? 'divider' : 'rgba(255, 255, 255, 0.6)',
+                boxShadow: isDark
+                  ? '0 18px 40px rgba(0, 0, 0, 0.45)'
+                  : '0 18px 40px rgba(15, 23, 42, 0.22)',
               }}
             >
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  mb: 1.5,
+                }}
+              >
                 <Typography variant="body2" fontWeight={700}>
                   Dashboard Overview
                 </Typography>
                 <Chip
                   label="Today"
                   size="small"
-                  sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(primary, 0.1), color: primary }}
+                  sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(primary, 0.14), color: primary }}
                 />
-              </Stack>
+              </Box>
 
-              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, mb: 2 }}>
-                <Box sx={{ p: 1.1, borderRadius: 2, bgcolor: alpha(primary, 0.08), border: `1px solid ${alpha(primary, 0.2)}` }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1.25, mb: 2 }}>
+                <Box sx={{ p: 1.2, borderRadius: '10px', bgcolor: alpha(primary, 0.1), border: `1px solid ${alpha(primary, 0.22)}` }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
                     Total
                   </Typography>
@@ -177,7 +197,7 @@ function AuthLayout() {
                   </Typography>
                 </Box>
 
-                <Box sx={{ p: 1.1, borderRadius: 2, bgcolor: alpha(pendingColor, 0.08), border: `1px solid ${alpha(pendingColor, 0.2)}` }}>
+                <Box sx={{ p: 1.2, borderRadius: '10px', bgcolor: alpha(pendingColor, 0.1), border: `1px solid ${alpha(pendingColor, 0.22)}` }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
                     Pending
                   </Typography>
@@ -186,7 +206,7 @@ function AuthLayout() {
                   </Typography>
                 </Box>
 
-                <Box sx={{ p: 1.1, borderRadius: 2, bgcolor: alpha(inProgressColor, 0.08), border: `1px solid ${alpha(inProgressColor, 0.2)}` }}>
+                <Box sx={{ p: 1.2, borderRadius: '10px', bgcolor: alpha(inProgressColor, 0.1), border: `1px solid ${alpha(inProgressColor, 0.22)}` }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
                     In Progress
                   </Typography>
@@ -195,7 +215,7 @@ function AuthLayout() {
                   </Typography>
                 </Box>
 
-                <Box sx={{ p: 1.1, borderRadius: 2, bgcolor: alpha(completedColor, 0.08), border: `1px solid ${alpha(completedColor, 0.2)}` }}>
+                <Box sx={{ p: 1.2, borderRadius: '10px', bgcolor: alpha(completedColor, 0.1), border: `1px solid ${alpha(completedColor, 0.22)}` }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>
                     Completed
                   </Typography>
@@ -210,11 +230,19 @@ function AuthLayout() {
               </Typography>
 
               <Stack spacing={1}>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  sx={{ px: 1.25, py: 0.9, borderRadius: 1.5, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider' }}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    px: 1.25,
+                    py: 0.9,
+                    borderRadius: '8px',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.55)' : 'background.default',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
                 >
                   <Typography variant="body2" fontWeight={500} noWrap sx={{ mr: 1, fontSize: '0.82rem' }}>
                     Finalize project proposal
@@ -222,15 +250,23 @@ function AuthLayout() {
                   <Chip
                     label="High"
                     size="small"
-                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(highColor, 0.12), color: highColor }}
+                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(highColor, 0.14), color: highColor }}
                   />
-                </Stack>
+                </Box>
 
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  sx={{ px: 1.25, py: 0.9, borderRadius: 1.5, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider' }}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    px: 1.25,
+                    py: 0.9,
+                    borderRadius: '8px',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.55)' : 'background.default',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
                 >
                   <Typography variant="body2" fontWeight={500} noWrap sx={{ mr: 1, fontSize: '0.82rem' }}>
                     Review dashboard wireframes
@@ -238,15 +274,23 @@ function AuthLayout() {
                   <Chip
                     label="Medium"
                     size="small"
-                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(mediumColor, 0.12), color: mediumColor }}
+                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(mediumColor, 0.14), color: mediumColor }}
                   />
-                </Stack>
+                </Box>
 
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  sx={{ px: 1.25, py: 0.9, borderRadius: 1.5, bgcolor: 'background.default', border: '1px solid', borderColor: 'divider' }}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    px: 1.25,
+                    py: 0.9,
+                    borderRadius: '8px',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.55)' : 'background.default',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
                 >
                   <Typography variant="body2" fontWeight={500} noWrap sx={{ mr: 1, fontSize: '0.82rem' }}>
                     Update weekly checklist
@@ -254,9 +298,9 @@ function AuthLayout() {
                   <Chip
                     label="Low"
                     size="small"
-                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(lowColor, 0.12), color: lowColor }}
+                    sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, bgcolor: alpha(lowColor, 0.14), color: lowColor }}
                   />
-                </Stack>
+                </Box>
               </Stack>
             </Paper>
           </Grow>

@@ -14,7 +14,9 @@ export function createAppTheme(mode = 'light') {
   const primaryDark = isDark ? '#389AC0' : '#0A3C55';
   const secondaryMain = isDark ? '#389AC0' : '#0A3C55';
   const secondaryDark = isDark ? '#0F5E83' : '#04202E';
-  const bannerGradient = 'linear-gradient(135deg, #04202E 0%, #0A3C55 50%, #0F5E83 100%)';
+  const bannerGradient = isDark
+    ? 'linear-gradient(135deg, #04202E 0%, #0A3C55 50%, #0F5E83 100%)'
+    : 'linear-gradient(135deg, #0F5E83 0%, #18749E 55%, #258BB8 100%)';
 
   const statusColors = {
     Pending: isDark ? '#FBBF24' : '#D97706',
@@ -44,9 +46,11 @@ export function createAppTheme(mode = 'light') {
         contrastText: isDark ? '#04202E' : '#FFFFFF',
       },
       sidebar: {
-        bg: '#04202E',
+        bg: '#EAF4FA',
         active: '#0F5E83',
-        text: '#CBD5E1',
+        text: '#334155',
+        title: '#0F172A',
+        border: '#D6E6F0',
       },
       bannerGradient,
       warning: {
