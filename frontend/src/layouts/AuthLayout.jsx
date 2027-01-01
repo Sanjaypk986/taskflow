@@ -47,7 +47,9 @@ function AuthLayout() {
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',
-          boxShadow: `0 20px 50px -16px ${alpha(primary, 0.16)}, 0 4px 12px rgba(15, 23, 42, 0.04)`,
+          boxShadow: isDark
+            ? `0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 36px -10px ${alpha(primary, 0.28)}`
+            : `0 24px 60px -14px ${alpha(primary, 0.22)}, 0 8px 24px -6px rgba(15, 23, 42, 0.08)`,
         }}
       >
         {/* Left side: logo top-left and active form (Login or Register) */}

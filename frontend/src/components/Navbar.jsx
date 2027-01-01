@@ -29,6 +29,7 @@ import {
   markAllNotificationsAsRead,
   markNotificationAsRead,
 } from '../api/notificationApi.js';
+import LogoLoader from './LogoLoader.jsx';
 
 function Navbar({ drawerWidth, user, mode, onToggleTheme, onMenuClick }) {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -216,9 +217,7 @@ function Navbar({ drawerWidth, user, mode, onToggleTheme, onMenuClick }) {
 
             <Box sx={{ maxHeight: 340, overflowY: 'auto' }}>
               {loadingNotifications ? (
-                <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 3, textAlign: 'center' }}>
-                  Loading notifications...
-                </Typography>
+                <LogoLoader size="small" label="Loading notifications..." />
               ) : notifications.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 3, textAlign: 'center' }}>
                   No notifications yet

@@ -11,6 +11,7 @@ import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { deleteTask } from '../api/taskApi.js';
+import LogoLoader from './LogoLoader.jsx';
 import TaskViewDialog from './TaskViewDialog.jsx';
 
 const getChipSx = (color) => ({
@@ -61,7 +62,24 @@ function TaskTable({
 
   return (
     <>
-      <Paper variant="outlined" sx={{ borderRadius: '10px', overflow: 'hidden' }}>
+      <Paper variant="outlined" sx={{ borderRadius: '10px', overflow: 'hidden', position: 'relative' }}>
+        {loading && tasks.length > 0 && (
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 2,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: (theme) => alpha(theme.palette.background.paper, 0.55),
+              backdropFilter: 'blur(2px)',
+              pointerEvents: 'none',
+            }}
+          >
+            <LogoLoader size="small" />
+          </Box>
+        )}
         <TableContainer>
           <Table>
             <TableHead>
@@ -77,10 +95,8 @@ function TaskTable({
             <TableBody sx={{ opacity: loading && tasks.length > 0 ? 0.6 : 1, transition: 'opacity 150ms ease' }}>
               {loading && tasks.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Loading tasks...
-                    </Typography>
+                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                    <LogoLoader label="Loading tasks..." />
                   </TableCell>
                 </TableRow>
               ) : tasks.length === 0 ? (

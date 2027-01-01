@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import { getProfile } from '../api/authApi.js';
+import LogoLoader from './LogoLoader.jsx';
 
 function ProtectedRoute() {
   const [status, setStatus] = useState('loading');
@@ -31,18 +30,7 @@ function ProtectedRoute() {
   }, []);
 
   if (status === 'loading') {
-    return (
-      <Box
-        sx={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
+    return <LogoLoader fullScreen label="Loading TaskFlow..." />;
   }
 
   if (status === 'unauthenticated') {
