@@ -33,7 +33,7 @@ const Task = sequelize.define(
       defaultValue: 'Pending',
     },
     due_date: {
-      type: DataTypes.DATEONLY,
+      type: DataTypes.BIGINT,
       allowNull: false,
     },
     created_at: {
@@ -57,6 +57,7 @@ const Task = sequelize.define(
 
 export async function createTask(data) {
   const now = moment().valueOf();
+  const dueDateMs = moment.utc(data.dueDate, 'YYYY-MM-DD', true).utcOffset(330, true).valueOf();
 
   return Task.create({
     user_id: data.userId,
@@ -64,14 +65,14 @@ export async function createTask(data) {
     description: data.description,
     priority: data.priority,
     status: data.status,
-    due_date: data.dueDate,
+    due_date: dueDateMs,
     created_at: now,
     updated_at: now,
   });
 }
 
 export async function findTasksByUser(filters) {
-  const { userId, search, status, priority, sortBy } = filters;
+  const { userId, search, status, priority, sortBy, page, limit } = filters;
   const where = { user_id: userId, deleted_at: null };
 
   if (search && search.trim()) {
@@ -86,14 +87,40 @@ export async function findTasksByUser(filters) {
     where.priority = priority;
   }
 
+  const allowedLimits = [5, 10, 25, 50];
+  const currentPage = Math.max(1, Number(page) || 1);
+  const currentLimit = allowedLimits.includes(Number(limit)) ? Number(limit) : 10;
+  const offset = (currentPage - 1) * currentLimit;
+
   // Only allow created_at or due_date for sorting.
   const orderColumn = sortBy === 'due_date' ? 'due_date' : 'created_at';
   const orderDirection = orderColumn === 'due_date' ? 'ASC' : 'DESC';
 
-  return Task.findAll({
+  const { rows, count } = await Task.findAndCountAll({
     where,
     order: [[orderColumn, orderDirection]],
+    limit: currentLimit,
+    offset,
   });
+
+  // Fetch all non-deleted statuses for the user so card counts ignore filters.
+  const allUserTasks = await Task.findAll({
+    where: { user_id: userId, deleted_at: null },
+    attributes: ['status'],
+  });
+
+  const counts = {
+    total: allUserTasks.length,
+    pending: allUserTasks.filter((t) => t.status === 'Pending').length,
+    inProgress: allUserTasks.filter((t) => t.status === 'In Progress').length,
+    completed: allUserTasks.filter((t) => t.status === 'Completed').length,
+  };
+
+  return {
+    tasks: rows,
+    total: count,
+    counts,
+  };
 }
 
 export async function findTaskById(id, userId) {
@@ -104,12 +131,14 @@ export async function updateTask(id, userId, data) {
   const task = await Task.findOne({ where: { id, user_id: userId, deleted_at: null } });
   if (!task) return null;
 
+  const dueDateMs = moment.utc(data.dueDate, 'YYYY-MM-DD', true).utcOffset(330, true).valueOf();
+
   return task.update({
     title: data.title,
     description: data.description,
     priority: data.priority,
     status: data.status,
-    due_date: data.dueDate,
+    due_date: dueDateMs,
     updated_at: moment().valueOf(),
   });
 }

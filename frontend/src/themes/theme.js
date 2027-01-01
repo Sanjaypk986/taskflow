@@ -77,6 +77,9 @@ export function createAppTheme(mode = 'light') {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          html: {
+            scrollbarGutter: 'stable',
+          },
           body: {
             backgroundColor: bgDefault,
             color: textPrimary,
@@ -167,6 +170,12 @@ export function createAppTheme(mode = 'light') {
             marginRight: 8,
           },
         },
+      },
+      MuiMenu: {
+        defaultProps: { disableScrollLock: true },
+      },
+      MuiDialog: {
+        defaultProps: { disableScrollLock: true },
       },
       MuiFormHelperText: {
         styleOverrides: {

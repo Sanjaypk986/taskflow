@@ -2,13 +2,14 @@ import { useState } from 'react';
 import moment from 'moment';
 import { useSnackbar } from 'notistack';
 import {
-  Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent,
+  Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent,
   DialogTitle, IconButton, Paper, Stack, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Tooltip, Typography,
+  TableContainer, TableHead, TablePagination, TableRow, Tooltip, Typography,
 } from '@mui/material';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { deleteTask } from '../api/taskApi.js';
+import TaskViewDialog from './TaskViewDialog.jsx';
 
 const priorityColors = {
   Low: 'success',
@@ -22,10 +23,23 @@ const statusColors = {
   Completed: 'success',
 };
 
-function TaskTable({ tasks, loading, onEdit, onDeleted }) {
+function TaskTable({
+  tasks,
+  loading,
+  onEdit,
+  onDeleted,
+  total = 0,
+  page = 0,
+  rowsPerPage = 10,
+  onPageChange,
+  onRowsPerPageChange,
+}) {
   const { enqueueSnackbar } = useSnackbar();
   const [taskToDelete, setTaskToDelete] = useState(null);
+  const [viewingTask, setViewingTask] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const todayIndia = moment().utcOffset(330).format('YYYY-MM-DD');
 
   const handleConfirmDelete = async () => {
     if (!taskToDelete) return;
@@ -48,72 +62,141 @@ function TaskTable({ tasks, loading, onEdit, onDeleted }) {
 
   return (
     <>
-      <TableContainer component={Paper} variant="outlined">
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Title</TableCell>
-              <TableCell>Priority</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Due date</TableCell>
-              <TableCell align="right">Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {loading ? (
+      <Paper variant="outlined">
+        <TableContainer>
+          <Table>
+            <TableHead>
               <TableRow>
-                <TableCell colSpan={5} align="center">Loading tasks...</TableCell>
+                <TableCell>Title</TableCell>
+                <TableCell>Description</TableCell>
+                <TableCell>Priority</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Due date</TableCell>
+                <TableCell align="right" sx={{ width: 110 }}>Actions</TableCell>
               </TableRow>
-            ) : tasks.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} align="center">No tasks yet</TableCell>
-              </TableRow>
-            ) : (
-              tasks.map((task) => (
-                <TableRow key={task.id} hover>
-                  <TableCell>{task.title}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={task.priority}
-                      size="small"
-                      color={priorityColors[task.priority] || 'default'}
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Chip
-                      label={task.status}
-                      size="small"
-                      color={statusColors[task.status] || 'default'}
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell>{moment(task.due_date, 'YYYY-MM-DD').format('MMM D, YYYY')}</TableCell>
-                  <TableCell align="right">
-                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                      <Tooltip title="Edit task">
-                        <IconButton size="small" aria-label="Edit task" onClick={() => onEdit(task)}>
-                          <EditOutlinedIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Delete task">
-                        <IconButton
-                          size="small"
-                          color="error"
-                          aria-label="Delete task"
-                          onClick={() => setTaskToDelete(task)}
-                        >
-                          <DeleteOutlinedIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
-                  </TableCell>
+            </TableHead>
+            <TableBody sx={{ opacity: loading && tasks.length > 0 ? 0.6 : 1, transition: 'opacity 150ms ease' }}>
+              {loading && tasks.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">Loading tasks...</TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+              ) : tasks.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">No tasks yet</TableCell>
+                </TableRow>
+              ) : (
+                tasks.map((task) => {
+                  const dueDate = moment(Number(task.due_date)).utcOffset(330);
+                  const dueDateStr = dueDate.format('YYYY-MM-DD');
+                  const isNotCompleted = task.status !== 'Completed';
+                  const isOverdue = isNotCompleted && dueDateStr < todayIndia;
+                  const isDueToday = isNotCompleted && dueDateStr === todayIndia;
+
+                  return (
+                    <TableRow
+                      key={task.id}
+                      hover
+                      onClick={() => setViewingTask(task)}
+                      sx={{ cursor: 'pointer' }}
+                    >
+                      <TableCell sx={{ maxWidth: 180 }}>
+                        <Tooltip title={task.title}>
+                          <Typography variant="body2" noWrap>
+                            {task.title}
+                          </Typography>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell sx={{ maxWidth: 260 }}>
+                        <Tooltip title={task.description}>
+                          <Typography variant="body2" color="text.secondary" noWrap>
+                            {task.description}
+                          </Typography>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={task.priority}
+                          size="small"
+                          color={priorityColors[task.priority] || 'default'}
+                          variant="outlined"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          label={task.status}
+                          size="small"
+                          color={statusColors[task.status] || 'default'}
+                          variant="outlined"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <Typography variant="body2">
+                            {dueDate.format('MMM D, YYYY')}
+                          </Typography>
+                          {isOverdue && (
+                            <Chip label="Overdue" size="small" color="error" variant="outlined" />
+                          )}
+                          {isDueToday && (
+                            <Chip label="Due today" size="small" color="warning" variant="outlined" />
+                          )}
+                        </Stack>
+                      </TableCell>
+                      <TableCell align="right">
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                          <Tooltip title="Edit task">
+                            <IconButton
+                              size="small"
+                              aria-label="Edit task"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onEdit(task);
+                              }}
+                            >
+                              <EditOutlinedIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Delete task">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              aria-label="Delete task"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setTaskToDelete(task);
+                              }}
+                            >
+                              <DeleteOutlinedIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        {onPageChange && (
+          <TablePagination
+            component="div"
+            count={total}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            rowsPerPageOptions={[5, 10, 25, 50]}
+            onPageChange={onPageChange}
+            onRowsPerPageChange={onRowsPerPageChange}
+          />
+        )}
+      </Paper>
+
+      <TaskViewDialog
+        task={viewingTask}
+        onClose={() => setViewingTask(null)}
+        onEdit={onEdit}
+      />
 
       <Dialog open={Boolean(taskToDelete)} onClose={() => !deleting && setTaskToDelete(null)} maxWidth="xs" fullWidth>
         <DialogTitle>Delete Task</DialogTitle>

@@ -27,15 +27,17 @@ export async function getAll(req, res) {
   try {
     const filters = {
       userId: req.user.id,
+      page: req.query.page,
+      limit: req.query.limit,
       search: req.query.search,
       status: req.query.status,
       priority: req.query.priority,
       sortBy: req.query.sortBy,
     };
 
-    const tasks = await findTasksByUser(filters);
+    const result = await findTasksByUser(filters);
 
-    return res.status(200).json({ tasks });
+    return res.status(200).json(result);
   } catch (error) {
     console.error('Get tasks error:', error);
     return res.status(500).json({ message: 'Something went wrong. Please try again.' });

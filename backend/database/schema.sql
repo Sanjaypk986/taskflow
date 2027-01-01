@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   description VARCHAR(500) NOT NULL,
   priority ENUM('Low', 'Medium', 'High') NOT NULL DEFAULT 'Medium',
   status ENUM('Pending', 'In Progress', 'Completed') NOT NULL DEFAULT 'Pending',
-  due_date DATE NOT NULL,
+  due_date BIGINT NOT NULL,
   created_at BIGINT NOT NULL,
   updated_at BIGINT NOT NULL,
   deleted_at BIGINT NULL,
