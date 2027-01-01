@@ -61,7 +61,7 @@ function TaskTable({
 
   return (
     <>
-      <Paper variant="outlined" sx={{ borderRadius: 3.5, overflow: 'hidden' }}>
+      <Paper variant="outlined" sx={{ borderRadius: '10px', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -240,6 +240,14 @@ function TaskTable({
             rowsPerPageOptions={[5, 10, 25, 50]}
             onPageChange={onPageChange}
             onRowsPerPageChange={onRowsPerPageChange}
+            sx={{
+              '& .MuiTablePagination-toolbar': {
+                flexWrap: 'wrap',
+                justifyContent: { xs: 'center', sm: 'flex-end' },
+                px: { xs: 1, sm: 2 },
+                gap: 0.5,
+              },
+            }}
           />
         )}
       </Paper>

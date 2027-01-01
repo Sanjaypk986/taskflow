@@ -3,13 +3,14 @@ import { useOutletContext } from 'react-router-dom';
 import moment from 'moment';
 import { useSnackbar } from 'notistack';
 import {
-  Box, Button, LinearProgress, MenuItem, Paper, Stack, TextField, Typography,
+  Box, Button, Chip, Fade, LinearProgress, MenuItem, Paper, Stack, TextField, Typography,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import { createTask, getTasks, updateTask } from '../api/taskApi.js';
 import TaskDialog from '../components/TaskDialog.jsx';
@@ -29,11 +30,12 @@ function Dashboard() {
   const { user } = useOutletContext() || {};
   const { enqueueSnackbar } = useSnackbar();
   const [tasks, setTasks] = useState([]);
+  const [deadlineTasks, setDeadlineTasks] = useState([]);
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState(emptyCounts);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -65,6 +67,30 @@ function Dashboard() {
       setLoading(false);
     }
   };
+
+  const loadDeadlines = async () => {
+    try {
+      const response = await getTasks({ sortBy: 'due_date', limit: 10, page: 1 });
+      const today = moment().utcOffset(330).startOf('day');
+      const urgent = (response.data?.tasks || [])
+        .filter((task) => task.status !== 'Completed')
+        .map((task) => {
+          const dueDay = moment(Number(task.due_date)).utcOffset(330).startOf('day');
+          const diffDays = dueDay.diff(today, 'days');
+          return { ...task, diffDays };
+        })
+        .filter((task) => task.diffDays <= 2)
+        .slice(0, 4);
+
+      setDeadlineTasks(urgent);
+    } catch {
+      // Ignore silent deadline fetch errors; loadTasks handles API error popups.
+    }
+  };
+
+  useEffect(() => {
+    loadDeadlines();
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -110,7 +136,7 @@ function Dashboard() {
         });
       }
       handleCloseDialog();
-      await loadTasks();
+      await Promise.all([loadTasks(), loadDeadlines()]);
     } catch (error) {
       const message = error.response?.data?.message || 'Cannot reach the server';
       enqueueSnackbar(message, { variant: 'error' });
@@ -118,6 +144,7 @@ function Dashboard() {
   };
 
   const handleTaskDeleted = async () => {
+    await loadDeadlines();
     if (tasks.length === 1 && page > 0) {
       setPage((prev) => prev - 1);
       return;
@@ -197,30 +224,39 @@ function Dashboard() {
     : undefined;
 
   return (
-    <Box>
+    <Fade in timeout={260}>
+      <Box>
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2, sm: 2.75 },
-          mb: 2.5,
-          borderRadius: 3,
+          p: { xs: 1.75, sm: 2.75 },
+          mb: { xs: 2, sm: 2.5 },
+          borderRadius: { xs: '12px', sm: '14px' },
           color: '#FFFFFF',
           background: (theme) => theme.palette.bannerGradient,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: 2,
+          gap: { xs: 1.25, sm: 2 },
         }}
       >
         <Box>
-          <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.8)', display: 'block', mb: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.8)', display: 'block', mb: 0.25 }}>
             {moment().utcOffset(330).format('dddd, MMM D, YYYY')}
           </Typography>
-          <Typography variant="h4" component="h1" color="inherit" sx={{ mb: 0.5 }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            color="inherit"
+            sx={{ mb: 0.25, fontSize: { xs: '1.3rem', sm: '1.75rem' } }}
+          >
             Welcome, {user?.name || 'User'}
           </Typography>
-          <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.88)' }}>
+          <Typography
+            variant="body2"
+            sx={{ color: 'rgba(255, 255, 255, 0.88)', fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
+          >
             Here is a quick overview of your tasks and progress.
           </Typography>
         </Box>
@@ -232,6 +268,9 @@ function Dashboard() {
             bgcolor: '#FFFFFF',
             color: theme.palette.sidebar.active,
             background: '#FFFFFF',
+            minHeight: { xs: 36, sm: 40 },
+            py: { xs: 0.75, sm: 1 },
+            px: { xs: 1.75, sm: 2.25 },
             '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.9)', background: 'rgba(255, 255, 255, 0.9)' },
           })}
         >
@@ -252,10 +291,13 @@ function Dashboard() {
               justifyContent: 'space-between',
               borderTop: '4px solid',
               borderTopColor: color,
-              transition: 'transform 160ms ease, box-shadow 160ms ease',
+              transition: 'transform 180ms ease, box-shadow 180ms ease',
               '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: 2,
+                transform: 'translateY(-3px)',
+                boxShadow: 3,
+              },
+              '&:hover .stat-icon': {
+                transform: 'scale(1.08)',
               },
             }}
           >
@@ -264,6 +306,7 @@ function Dashboard() {
                 {title}
               </Typography>
               <Box
+                className="stat-icon"
                 sx={{
                   width: 38,
                   height: 38,
@@ -273,6 +316,7 @@ function Dashboard() {
                   justifyContent: 'center',
                   bgcolor: iconBg,
                   color,
+                  transition: 'transform 180ms ease',
                 }}
               >
                 <Icon fontSize="small" />
@@ -288,8 +332,147 @@ function Dashboard() {
         ))}
       </Box>
 
+      {deadlineTasks.length > 0 && (
+        <Paper
+          variant="outlined"
+          sx={(theme) => {
+            const hasOverdue = deadlineTasks.some((t) => t.diffDays < 0);
+            const accent = hasOverdue ? theme.palette.error.main : theme.palette.warning.main;
+            return {
+              p: 2.25,
+              mb: 3,
+              borderLeft: '4px solid',
+              borderLeftColor: accent,
+              bgcolor: theme.palette.mode === 'dark' ? 'background.paper' : alpha(accent, 0.03),
+            };
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+            <Stack direction="row" spacing={1.25} alignItems="center">
+              <Box
+                sx={(theme) => {
+                  const hasOverdue = deadlineTasks.some((t) => t.diffDays < 0);
+                  const accent = hasOverdue ? theme.palette.error.main : theme.palette.warning.main;
+                  return {
+                    width: 34,
+                    height: 34,
+                    borderRadius: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    bgcolor: alpha(accent, 0.14),
+                    color: accent,
+                  };
+                }}
+              >
+                <NotificationsActiveOutlinedIcon fontSize="small" />
+              </Box>
+              <Box>
+                <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.2 }}>
+                  Task Deadline Alerts
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Overdue or due within the next 2 days
+                </Typography>
+              </Box>
+            </Stack>
+            <Chip
+              size="small"
+              label={`${deadlineTasks.length} ${deadlineTasks.length === 1 ? 'task' : 'tasks'}`}
+              sx={(theme) => {
+                const hasOverdue = deadlineTasks.some((t) => t.diffDays < 0);
+                const accent = hasOverdue ? theme.palette.error.main : theme.palette.warning.main;
+                return {
+                  fontWeight: 600,
+                  bgcolor: alpha(accent, 0.12),
+                  color: accent,
+                };
+              }}
+            />
+          </Box>
+
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.25 }}>
+            {deadlineTasks.map((task) => {
+              const { diffDays } = task;
+              const label =
+                diffDays < 0
+                  ? `Overdue by ${Math.abs(diffDays)} ${Math.abs(diffDays) === 1 ? 'day' : 'days'}`
+                  : diffDays === 0
+                    ? 'Due today'
+                    : `Due in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}`;
+
+              return (
+                <Box
+                  key={task.id}
+                  sx={{
+                    px: 1.75,
+                    py: 1.25,
+                    borderRadius: 2,
+                    bgcolor: 'background.paper',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                    transition: 'transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease',
+                    '&:hover': {
+                      transform: 'translateY(-2px)',
+                      boxShadow: 2,
+                      borderColor: 'primary.main',
+                    },
+                  }}
+                >
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="body2" fontWeight={600} noWrap>
+                      {task.title}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Due {moment(Number(task.due_date)).utcOffset(330).format('MMM D, YYYY')}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    size="small"
+                    label={label}
+                    sx={(theme) => {
+                      const chipColor =
+                        diffDays < 0
+                          ? theme.palette.error.main
+                          : diffDays <= 1
+                            ? theme.palette.warning.main
+                            : theme.palette.primary.main;
+                      return {
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                        flexShrink: 0,
+                        bgcolor: alpha(chipColor, 0.12),
+                        color: chipColor,
+                      };
+                    }}
+                  />
+                </Box>
+              );
+            })}
+          </Box>
+        </Paper>
+      )}
+
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, mb: 3 }}>
-        <Paper variant="outlined" sx={{ p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2.5,
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            transition: 'transform 180ms ease, box-shadow 180ms ease',
+            '&:hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: 3,
+            },
+          }}
+        >
           <Typography variant="h6" sx={{ mb: 2.5 }}>
             Status Overview
           </Typography>
@@ -349,7 +532,21 @@ function Dashboard() {
           </Stack>
         </Paper>
 
-        <Paper variant="outlined" sx={{ p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2.5,
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            transition: 'transform 180ms ease, box-shadow 180ms ease',
+            '&:hover': {
+              transform: 'translateY(-2px)',
+              boxShadow: 3,
+            },
+          }}
+        >
           <Typography variant="h6" sx={{ mb: 2.5 }}>
             Priority Breakdown
           </Typography>
@@ -467,7 +664,8 @@ function Dashboard() {
         onSubmit={handleSaveTask}
         submitLabel={editingTask ? 'Update Task' : 'Save Task'}
       />
-    </Box>
+      </Box>
+    </Fade>
   );
 }
 

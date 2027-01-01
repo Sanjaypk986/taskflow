@@ -26,7 +26,7 @@ const StyledSnackbar = styled(MaterialDesignContent)(({ theme: muiTheme }) => ({
 }));
 
 function Root() {
-  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'light');
+  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'dark');
 
   const theme = useMemo(() => createAppTheme(mode), [mode]);
 

@@ -1,3 +1,4 @@
+import { createNotification } from '../models/Notification.js';
 import {
   createTask,
   deleteTask,
@@ -12,6 +13,7 @@ export async function create(req, res) {
     const data = { userId: req.user.id, title, description, priority, status, dueDate };
 
     const task = await createTask(data);
+    await createNotification(req.user.id, `Task "${task.title}" created`);
 
     return res.status(201).json({
       message: 'Task created successfully',
@@ -70,6 +72,8 @@ export async function update(req, res) {
       return res.status(404).json({ message: 'Task not found' });
     }
 
+    await createNotification(req.user.id, `Task "${task.title}" updated`);
+
     return res.status(200).json({
       message: 'Task updated successfully',
       task,
@@ -87,6 +91,8 @@ export async function remove(req, res) {
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
+
+    await createNotification(req.user.id, `Task "${task.title}" deleted`);
 
     return res.status(200).json({ message: 'Task deleted successfully' });
   } catch (error) {

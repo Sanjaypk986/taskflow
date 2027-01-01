@@ -119,6 +119,7 @@ export function createAppTheme(mode = 'light') {
         styleOverrides: {
           html: {
             scrollbarGutter: 'stable',
+            scrollBehavior: 'smooth',
           },
           body: {
             backgroundColor: bgDefault,

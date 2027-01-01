@@ -21,7 +21,7 @@ function Tasks() {
   const [counts, setCounts] = useState(emptyCounts);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -132,7 +132,7 @@ function Tasks() {
 
   return (
     <Fade in timeout={240}>
-      <Box>
+      <Box sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
         <Box
           sx={{
             display: 'flex',
@@ -171,7 +171,20 @@ function Tasks() {
             mb: 2.25,
           }}
         >
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{
+              width: { xs: '100%', md: 'auto' },
+              maxWidth: '100%',
+              overflowX: 'auto',
+              flexWrap: { xs: 'nowrap', sm: 'wrap' },
+              pb: { xs: 0.5, sm: 0 },
+              '&::-webkit-scrollbar': { display: 'none' },
+              scrollbarWidth: 'none',
+            }}
+          >
             {statusTabs.map((tab) => {
               const isActive = statusFilter === tab.value;
 
@@ -185,10 +198,13 @@ function Tasks() {
                     setPage(0);
                   }}
                   sx={{
-                    borderRadius: 999,
-                    minHeight: 36,
-                    px: 2,
-                    fontSize: '0.84rem',
+                    borderRadius: '999px',
+                    flexShrink: 0,
+                    minHeight: { xs: 32, sm: 36 },
+                    px: { xs: 1.5, sm: 2 },
+                    py: 0.5,
+                    whiteSpace: 'nowrap',
+                    fontSize: { xs: '0.78rem', sm: '0.84rem' },
                     ...(isActive
                       ? {}
                       : {
@@ -208,7 +224,7 @@ function Tasks() {
             })}
           </Stack>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.25, width: { xs: '100%', md: 'auto' } }}>
             <TextField
               size="small"
               placeholder="Search tasks..."
@@ -241,7 +257,8 @@ function Tasks() {
                 setPage(0);
               }}
               sx={{
-                minWidth: 140,
+                flex: { xs: 1, sm: 'none' },
+                minWidth: { xs: 0, sm: 140 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 999,
                   bgcolor: 'background.paper',
@@ -272,7 +289,8 @@ function Tasks() {
                 setPage(0);
               }}
               sx={{
-                minWidth: 160,
+                flex: { xs: 1, sm: 'none' },
+                minWidth: { xs: 0, sm: 160 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 999,
                   bgcolor: 'background.paper',

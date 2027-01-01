@@ -15,6 +15,7 @@ function MainLayout({ mode, onToggleTheme }) {
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
       <Navbar
         drawerWidth={DRAWER_WIDTH}
+        user={user}
         mode={mode}
         onToggleTheme={onToggleTheme}
         onMenuClick={() => setMobileOpen((prev) => !prev)}
@@ -32,6 +33,7 @@ function MainLayout({ mode, onToggleTheme }) {
         sx={{
           flexGrow: 1,
           minWidth: 0,
+          overflowX: 'hidden',
           minHeight: '100vh',
           p: { xs: 2, sm: 3 },
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },

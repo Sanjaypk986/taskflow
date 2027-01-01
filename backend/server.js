@@ -4,6 +4,7 @@ import cors from 'cors';
 import express from 'express';
 import sequelize from './src/config/db.js';
 import authRoutes from './src/routes/authRoutes.js';
+import notificationRoutes from './src/routes/notificationRoutes.js';
 import taskRoutes from './src/routes/taskRoutes.js';
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 async function startServer() {
   try {
