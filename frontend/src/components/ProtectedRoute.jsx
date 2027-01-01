@@ -6,14 +6,18 @@ import { getProfile } from '../api/authApi.js';
 
 function ProtectedRoute() {
   const [status, setStatus] = useState('loading');
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
 
     async function checkAuth() {
       try {
-        await getProfile();
-        if (isMounted) setStatus('authenticated');
+        const response = await getProfile();
+        if (isMounted) {
+          setUser(response.data.user);
+          setStatus('authenticated');
+        }
       } catch {
         if (isMounted) setStatus('unauthenticated');
       }
@@ -45,7 +49,7 @@ function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return <Outlet context={{ user }} />;
 }
 
 export default ProtectedRoute;

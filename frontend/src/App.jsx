@@ -10,7 +10,7 @@ import NotFound from './pages/NotFound';
 import Register from './pages/Register';
 import Tasks from './pages/Tasks';
 
-function App() {
+function App({ mode, onToggleTheme }) {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
@@ -19,7 +19,7 @@ function App() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<MainLayout />}>
+        <Route element={<MainLayout mode={mode} onToggleTheme={onToggleTheme} />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/tasks/new" element={<CreateTask />} />

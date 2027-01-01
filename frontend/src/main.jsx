@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -6,7 +6,7 @@ import { ThemeProvider, styled } from '@mui/material/styles';
 import { MaterialDesignContent, SnackbarProvider } from 'notistack';
 import './index.css';
 import App from './App.jsx';
-import theme from './themes/theme.js';
+import { createAppTheme } from './themes/theme.js';
 
 // Style notistack popups so they match the TaskFlow MUI theme.
 const StyledSnackbar = styled(MaterialDesignContent)(({ theme: muiTheme }) => ({
@@ -25,8 +25,20 @@ const StyledSnackbar = styled(MaterialDesignContent)(({ theme: muiTheme }) => ({
   },
 }));
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
+function Root() {
+  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'light');
+
+  const theme = useMemo(() => createAppTheme(mode), [mode]);
+
+  const handleToggleTheme = () => {
+    setMode((prevMode) => {
+      const nextMode = prevMode === 'light' ? 'dark' : 'light';
+      localStorage.setItem('theme', nextMode);
+      return nextMode;
+    });
+  };
+
+  return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <SnackbarProvider
@@ -39,9 +51,15 @@ createRoot(document.getElementById('root')).render(
         }}
       >
         <BrowserRouter>
-          <App />
+          <App mode={mode} onToggleTheme={handleToggleTheme} />
         </BrowserRouter>
       </SnackbarProvider>
     </ThemeProvider>
+  );
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <Root />
   </StrictMode>,
 );
