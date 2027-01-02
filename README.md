@@ -91,6 +91,7 @@ taskflow/
     ├── .env.example
     ├── index.html
     ├── package.json
+    ├── vercel.json
     ├── vite.config.js
     ├── public/
     │   └── favicon.svg
@@ -155,6 +156,7 @@ npm install
 
 Create `backend/.env` from `backend/.env.example`:
 ```env
+NODE_ENV=development
 PORT=5000
 CLIENT_URL=http://localhost:5173
 
@@ -167,6 +169,8 @@ DB_PASSWORD=your_mysql_password
 JWT_SECRET=your_jwt_secret_here
 JWT_EXPIRES_IN=1d
 ```
+
+> `NODE_ENV=production` switches the auth cookie to `SameSite=None` and `Secure=true` for cross-origin HTTPS deployments.
 
 Create `frontend/.env` from `frontend/.env.example`:
 ```env
@@ -233,10 +237,21 @@ Import [docs/TaskFlow.postman_collection.json](docs/TaskFlow.postman_collection.
 
 ---
 
+## Deployment & Live URLs
+
+- **Frontend**: `https://your-frontend-url.vercel.app` *(placeholder — replace with your deployed Vercel URL)*
+- **Backend API**: `https://your-backend-url.onrender.com/api` *(placeholder — replace with your deployed backend URL)*
+- **API Routing / `/api` Proxy**:
+  - The frontend reads `VITE_API_URL` in `frontend/src/api/axiosInstance.js` (`withCredentials: true`).
+  - `frontend/vercel.json` currently configures the SPA rewrite (`/(.*) -> /index.html`), so production requests go directly to the backend URL set in `VITE_API_URL` (or via a `/api` rewrite if you add one in `vercel.json`).
+- **Free Plan Wake-Up Delay**: If the backend is hosted on a free-tier service (such as Render's free plan), the server spins down after inactivity—the first request may take **30–60 seconds** to wake up.
+
+---
+
 ## Security Notes
 
 - Passwords are hashed with `bcryptjs` (`10` salt rounds) and excluded from all API responses.
-- JWTs are stored in `HttpOnly`, `SameSite=Lax` cookies (`secure: true` in production), preventing client-side JavaScript token access.
+- JWTs are stored in `HttpOnly` cookies (`SameSite=Lax` in development, `SameSite=None` + `Secure=true` when `NODE_ENV=production`), preventing client-side JavaScript token access.
 - CORS is restricted to `CLIENT_URL` with `credentials: true`.
 - Environment secrets (`DB_PASSWORD`, `JWT_SECRET`) stay strictly on the backend and are ignored by `.gitignore`.
 
