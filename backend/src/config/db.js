@@ -10,6 +10,8 @@ const sequelize = new Sequelize(
     port: Number(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
     logging: false,
+     // FreeDB connection without TLS
+    dialectOptions: { allowPublicKeyRetrieval: true },
   },
 );
 
